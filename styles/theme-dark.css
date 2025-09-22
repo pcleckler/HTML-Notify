@@ -1,0 +1,14 @@
+:root {
+    --ThemeBackgroundColor: #101010;
+    --ThemeTextColor: silver;
+    --ThemeTextShadow: black;
+    --ThemeScrollbarColor: rgba(167, 167, 167, 0.1);
+    --NoticeControlBackgroundColor: #303030;
+    --NoticeControlTextColor: silver;
+    --NoticeControlDimmedBackgroundColor: #202020;
+    --NoticeControlHighlightColor: rgba(255, 255, 255, 0.1);
+    --BorderShadowsColor: rgba(0, 0, 0, 0.7);
+    --NoticeTitleTextColor: #5d9ab8;
+    --NoticeDateTextColor: silver;
+    --NoticeFieldNameTextColor: #707070; /* rgb(180, 110, 0); */
+}

@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+        "checkJs": true,
+        "module": "esnext",
+        "target": "es6"
+    },
+    "include": [
+        "./App.js",
+        "./classes"
+    ]
+}

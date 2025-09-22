@@ -1,0 +1,19 @@
+@import "components.css";
+
+meta[name="theme-color"] {
+    content: var(--ThemeTextColor);
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 100%;
+    background: var(--ThemeBackgroundColor);
+    color: var(--ThemeTextColor);
+    margin: 0;
+    user-select: none;
+    overflow: hidden;
+}
+
+.ghosted {
+    opacity: 20%;
+}
