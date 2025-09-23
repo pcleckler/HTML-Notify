@@ -11,4 +11,6 @@
     --NoticeTitleTextColor: #5d9ab8;
     --NoticeDateTextColor: silver;
     --NoticeFieldNameTextColor: #707070; /* rgb(180, 110, 0); */
+    --MenuButtonBackground: #252525;
+    --BadgeTextColor: lightblue;
 }

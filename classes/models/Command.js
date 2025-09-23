@@ -45,8 +45,9 @@ class Command {
 
         let temp = new Command({id: "", args: {}});
 
-        temp.Id = Objects.PropertyValueWithDefault(obj, ChecklistItem.ObjKeys.Id, temp.Id);
-        temp.Args = Objects.PropertyValueWithDefault(obj, ChecklistItem.ObjKeys.Args, temp.Args);
+        temp.Id = Objects.PropertyValueWithDefault(obj, Command.ObjKeys.Id, temp.Id);
+
+        temp.Args = Objects.PropertyValueWithDefault(obj, Command.ObjKeys.Args, temp.Args);
 
         return temp;
     }

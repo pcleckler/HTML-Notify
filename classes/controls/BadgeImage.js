@@ -22,9 +22,9 @@ class BadgeImage extends HTMLElement {
 
         const classAttribute = className.length > 0 ? `class="${className}"` : "";
 
-        const fillAttribute = `fill=${badgeTextColor}`;
+        const fillAttribute = `fill="${badgeTextColor}"`;
 
-        const fontAttribute = `font-family=${fontFamily}`;
+        const fontAttribute = `font-family="${fontFamily}"`;
 
         this.append(
             element = HTML.FromHtml(`

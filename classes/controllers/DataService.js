@@ -233,14 +233,16 @@ class DataService {
         let dataUpdated = false;
 
         if (existingChecklistItem === undefined) {
+
             notice.ChecklistItems.push(checklistItemRef.ChecklistItem);
 
             dataUpdated = true;
-        } else if (existingChecklistItem.Checked !== checklistItemRef.ChecklistItem.checked) {
+
+        } else if (existingChecklistItem.Checked !== checklistItemRef.ChecklistItem.Checked) {
 
             dataUpdated = true;
 
-            existingChecklistItem.Checed = checklistItemRef.ChecklistItem.Checked;
+            existingChecklistItem.Checked = checklistItemRef.ChecklistItem.Checked;
         }
 
         if (dataUpdated) {
@@ -310,7 +312,7 @@ class DataService {
      */
     static #UpdateNoticeList(noticeList) {
 
-        let updates = new NoticeCollection();
+        let updated = new NoticeCollection();
 
         let unstackList = [];
 
@@ -326,8 +328,6 @@ class DataService {
             let dataUpdated = false;
 
             /** @type {Notice} */ let existingNotice = DataService.#NoticeList.GetNotice(updatedNotice.Id);
-
-
         }
     }
 }

@@ -4,7 +4,7 @@ class FileSystemMessagePump extends HTMLElement {
 
     static TagName = "filesystem-message-pump";
 
-    #StoragePrefix = "CleckTech.HTML.Notify-FileSystemMessagePump";
+    #StoragePrefix = `FileSystemMessagePump-${Objects.GetUniqueId()}`;
 
     #MonitorIntervalPeriod = 0; // ms, loaded in constructor
 
@@ -58,7 +58,7 @@ class FileSystemMessagePump extends HTMLElement {
             HTML.Create({
                 tag: "p",
                 properties: {
-                    innerText: "This program will readn and delete files with extension '.json' from this folder."
+                    innerText: "This program will read and delete files with extension '.json' from this folder."
                 }
             })
         );
@@ -71,10 +71,11 @@ class FileSystemMessagePump extends HTMLElement {
 
                 const messageFolder = this.#PriorDirHandle.name;
 
-                this.#ExistingSelectionElement.innerHTML = `Use Message Folder "${messageFolder}"`;
+                this.#ExistingSelectionElement.innerText = `Use Message Folder "${messageFolder}"`;
 
                 HTML.SetStyle(this.#ExistingSelectionElement, {display: "block"});
             }
+
         }, 1);
     }
 
@@ -105,7 +106,7 @@ class FileSystemMessagePump extends HTMLElement {
                 display: "none"
             },
             properties: {
-                innerText: "Use existing Message folder"
+                innerText: "Use Existing Message Folder"
             },
             events: {
                 click: async () => {
@@ -150,6 +151,7 @@ class FileSystemMessagePump extends HTMLElement {
             }, this.#MonitorIntervalPeriod);
 
             HTML.SetStyle(this, {display: "none"});
+
         } catch (e) {
             console.error("Folder access cancelled or failed.", e);
         }
@@ -196,8 +198,10 @@ class FileSystemMessagePump extends HTMLElement {
                     await this.#DirHandle.removeEntry(entry.name);
 
                     //  delete this.#RemoveList[entry.name];
+                    // }
 
                     this.#RemoveList = {}; // Clear the list
+
                 } catch (e2) {
                     console.error("Failed to read or delete file.", e2);
                 }
@@ -227,7 +231,7 @@ class FileSystemMessagePump extends HTMLElement {
 
     async #saveHandle(namespace, handle) {
         const db = await this.#openDB(namespace);
-        const tx = db.transaction('handles', "readwrite");
+        const tx = db.transaction('handles', 'readwrite');
 
         tx.objectStore('handles').put(handle, 'lastDir');
 

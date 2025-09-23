@@ -47,6 +47,7 @@ class Field {
     }
 
     static #ConvertToDate(dateText) {
+
         try {
             return new Date(dateText);
         } catch {

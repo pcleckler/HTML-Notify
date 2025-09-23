@@ -1,25 +1,33 @@
 "use strict";
 
-
-import {DataService. from "./modules/controllers/DataService.mjs";
-
 class App {
 
     #UpdateIntervalMs = 3000;
 
-    /** @type {NoticeCollection} */ #NoticeList = null;
-    /** @type {NoticeCollection} */ #LastNoticeList = null;
-    /** @type {NoticeCollection} */ #KeptNoticeList = null;
-
     /** @type { HTMLElement } */
     #ContentBox = null;
+
+    /** @type { HTMLElement } */
+    #HorizontalMenu = null;
+
+    /** @type { HTMLElement } */
+    #FileSystemMessagePump = null;
+
+    /** @type { HTMLElement } */
+    #ShortcutIcon = null;
+
+    /** @type { HTMLElement } */
+    #IconBadge = null;
 
     constructor() {
 
         document.body.append(
             this.#ContentBox = HTML.Create({
                 tag: "content-box"
-            })
+            }),
+            this.#FileSystemMessagePump = this.#CreateFileSystemMessagePump(),
+            this.#HorizontalMenu = this.#CreateHorizontalMenu(),
+            this.#IconBadge = new BadgeImage("", 16, "white", "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif")
         );
 
         setInterval(() => {
@@ -27,16 +35,97 @@ class App {
         }, this.#UpdateIntervalMs);
 
         this.#GetNoticeList();
+
+        this.#ShortcutIcon = document.getElementById("ShortcutIcon");
+
+        this.#IconBadge.Image = Resources.Icons.App;
+
+        HTML.SetStyle(this.#IconBadge, {display: "none"});
+    }
+
+    #CreateFileSystemMessagePump() {
+
+        const fsmp = new FileSystemMessagePump("CleckTech.HTML.Notify-FileSystemMessagePump", (filename, message) => {
+
+            if (ChecklistItemRef.CanConvert(message)) {
+
+                // Defer processing until the end of the current event
+                setTimeout(() => {
+
+                    const checklistItemRef = ChecklistItemRef.ConvertFromObj(message);
+
+                    DataService.UpdateChecklistItem(checklistItemRef);
+
+                }, 1);
+
+            } else if (Notice.CanConvert(message)) {
+
+                const notice = Notice.ConvertFromObj(message);
+
+                if (DataService.IsDismissed(notice.Id)) {
+                    fsmp.RemoveFile(filename);
+                    DataService.ClearDismissed(notice.Id);
+                } else {
+                    DataService.DisplayNotice(notice);
+                }
+            } else if (Command.CanConvert(message)) {
+
+                const command = Command.ConvertFromObj(message);
+
+                if (command.Id.toUpperCase() === "DISMISSNOTICE") {
+
+                    if (NoticeRef.CanConvert(message)) {
+
+                        const noticeRef = NoticeRef.ConvertFromObj(command.Args);
+
+                        DataService.DismissNotice(noticeRef.NoticeId);
+                    }
+                }
+            }
+        });
+
+        return fsmp;
+    }
+
+    #CreateDirectorySelection() {
+        return HTML.Create({
+            tag: "menu-button",
+            properties: {
+                innerText: "Message Directory"
+            },
+            events: {
+                click: (event) => {
+                    HTML.SetStyle(this.#FileSystemMessagePump, {display: "flex"});
+                }
+            }
+        });
+    }
+
+    #CreateHorizontalMenu() {
+
+        return HTML.Create({
+            tag: "horizontal-menu",
+            children: [
+                HTML.Create({
+                    tag: "menu-more-button",
+                    properties: {
+                        innerText: "..."
+                    }
+                }),
+
+                HTML.Create({
+                    tag: "menu-button-bar",
+                    children: [
+                        this.#CreateDirectorySelection()
+                    ]
+                }),
+            ],
+        });
     }
 
     #GetNoticeList() {
         DataService.GetNoticeList(
             data => {
-
-                this.#LastNoticeList = this.#NoticeList;
-
-                this.#NoticeList = NoticeCollection.ConvertFromObj(data);
-
                 this.#DisplayNoticeList();
             },
             response => {
@@ -64,7 +153,7 @@ class App {
                 this.#GetNoticeList();
             },
             response => {
-                console.error("Failed to unstack notice.");
+                console.error("Failed to un-stack notice.");
             }
         );
     }
@@ -124,11 +213,11 @@ class App {
     #DisplayNoticeList() {
 
         // Add or Update notice elements
-        for (let noticeId in this.#NoticeList.Collection) {
+        for (let noticeId in DataService.NoticeList.Collection) {
 
-            let notice = this.#NoticeList.Collection[noticeId];
+            let notice = DataService.NoticeList.GetNotice(noticeId);
 
-            let ncId = NoticeControl.GenerateElementId(noticeId);
+            let ncId = NoticeControl.GenerateElementId(notice.Id);
 
             let noticeControl = document.getElementById(ncId);
 
@@ -154,7 +243,7 @@ class App {
 
             let ncElement = this.#ContentBox.children[i];
 
-            if (!(ncElement.NoticeId in this.#NoticeList.Collection)) {
+            if (!(ncElement.NoticeId in DataService.NoticeList.Collection)) {
 
                 removeList.push(ncElement);
 
@@ -174,27 +263,40 @@ class App {
         readList.forEach(element => this.#ContentBox.append(element));
 
         // Display an app badge (if installed)
-        try {
-
-            if (unreadCount > 0) {
-                navigator.setAppBadge(unreadCount).then();
-            } else {
-                navigator.clearAppBadge().then();
-            }
-
-        } catch {}
+        this.#SetBadge(unreadCount);
     }
 
-    #UpdateNoticeList() {
-        DataService.UpdateNoticeList(
-            this.#NoticeList.ConvertToObj(),
-            response => {
-                this.#GetNoticeList();
-            },
-            response => {
-                console.error("Failed to update notice list.");
+    #SetBadge(/** @type {int} */ unreadCount) {
+
+        const windowUrl = new URL(window.location.href);
+
+        if (windowUrl.origin === "file://") {
+
+            // Set badge by reassigning the Shortcut Icon for the file
+            if (unreadCount > 0) {
+                this.#IconBadge.Image = Resources.Icons.AppWithUnread;
+                this.#IconBadge.Text = unreadCount;
+            } else {
+                this.#IconBadge.Image = Resources.Icons.App;
+                this.#IconBadge.Text = "";
             }
-        );
+
+            this.#ShortcutIcon.href = `data:image/svg+xml;base64,${btoa(this.#IconBadge.innerHTML)}`;
+
+        } else {
+
+            // Set badge using browser-specific APIs
+            try {
+
+                if (unreadCount > 0) {
+                    navigator.setAppBadge(unreadCount).then();
+                } else {
+                    navigator.clearAppBadge().then();
+                }
+
+            } catch {}
+
+        }
     }
 
     static FormatDateFull(dateValue) {

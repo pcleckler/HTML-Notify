@@ -4,7 +4,7 @@ class NoticeControl extends HTMLElement {
 
     static TagName = "notice-control";
 
-    /* @type {Notice} */
+    /** @type {Notice} */
     #Notice = null;
 
     #OriginalTitle = null;
