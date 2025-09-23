@@ -1,12 +1,11 @@
 "use strict";
 
-
-
-
-
 class NoticeControl extends HTMLElement {
 
-    /* @type {Notice} */ #Notice = null;
+    static TagName = "notice-control";
+
+    /* @type {Notice} */
+    #Notice = null;
 
     #OriginalTitle = null;
     #Title = null;
@@ -21,6 +20,7 @@ class NoticeControl extends HTMLElement {
     #DismissButton = null;
     #StackButton = null;
     #BadgeBar = null;
+    #ChecklistBox = null;
 
     #CommandCallback = null;
 
@@ -42,6 +42,7 @@ class NoticeControl extends HTMLElement {
             this.CreateDescription(),
             this.CreateOriginalDescription(),
             this.CreateBody(),
+            this.CreateChecklistBox(),
             this.CreateDate(),
             this.CreateOriginalDate(),
             this.CreateButtonBar(),
@@ -90,18 +91,18 @@ class NoticeControl extends HTMLElement {
                     tag: "notice-display-date"
                 })
             ],
-        })
+        });
     }
 
     CreateOriginalDate() {
-        return HTML.Create({
+        return this.#OriginalDate = HTML.Create({
             tag: "notice-original-date",
             children: [
                 this.#OriginalDateDisplay = HTML.Create({
                     tag: "notice-original-display-date",
                 })
             ],
-        })
+        });
     }
 
     CreateBody() {
@@ -110,21 +111,27 @@ class NoticeControl extends HTMLElement {
         });
     }
 
+    CreateChecklistBox() {
+        return this.#ChecklistBox = HTML.Create({
+            tag: "checklist-box",
+        });
+    }
+
     CreateStackButton() {
-        return this.#OpenButton = HTML.Create({
+        return this.#StackButton = HTML.Create({
             tag: "notice-button",
             properties: {
                 innerText: "Stack",
             },
             events: {
                 click: event => {
-                    if (this.#CommandCallback) {
+                    if (this.#CommandCallback != null) {
                         this.#CommandCallback(new Command({
                             id: this.#Notice.StackId === this.#Notice.Id ? BuiltInCommandIds.UnStack : BuiltInCommandIds.Stack,
                             args: {Notice: this.#Notice},
-                        }))
+                        }));
                     }
-                }
+                },
             }
         });
     }
@@ -137,13 +144,13 @@ class NoticeControl extends HTMLElement {
             },
             events: {
                 click: event => {
-                    if (this.#CommandCallback) {
+                    if (this.#CommandCallback != null) {
                         this.#CommandCallback(new Command({
                             id: BuiltInCommandIds.Open,
                             args: {Notice: this.#Notice},
-                        }))
+                        }));
                     }
-                }
+                },
             }
         });
     }
@@ -156,13 +163,13 @@ class NoticeControl extends HTMLElement {
             },
             events: {
                 click: event => {
-                    if (this.#CommandCallback) {
+                    if (this.#CommandCallback != null) {
                         this.#CommandCallback(new Command({
                             id: BuiltInCommandIds.Keep,
                             args: {Notice: this.#Notice},
-                        }))
+                        }));
                     }
-                }
+                },
             }
         });
     }
@@ -175,16 +182,16 @@ class NoticeControl extends HTMLElement {
             },
             events: {
                 click: event => {
-                    if (this.#CommandCallback) {
+                    if (this.#CommandCallback != null) {
 
                         event.target.innerText = "Dismissing...";
 
                         this.#CommandCallback(new Command({
                             id: BuiltInCommandIds.Dismiss,
                             args: {Notice: this.#Notice},
-                        }))
+                        }));
                     }
-                }
+                },
             }
         });
     }
@@ -211,8 +218,6 @@ class NoticeControl extends HTMLElement {
 
             this.#OriginalDateDisplay.setAttribute("title", App.FormatDateFull(notice.Generated.OriginalValue));
         } else {
-            this.#OriginalDateDisplay.innerText = "";
-
             this.#OriginalDateDisplay.removeAttribute("title");
         }
 
@@ -252,7 +257,7 @@ class NoticeControl extends HTMLElement {
             if (badgeElement !== undefined) {
                 badgeElement.Update(badge);
             } else {
-                this.#Body.append(new BadgeControl(badge));
+                this.#BadgeBar.append(new BadgeControl(badge));
             }
         }
 
@@ -262,7 +267,22 @@ class NoticeControl extends HTMLElement {
         for (/** @type {BadgeControl} */ const badgeControl of HTML.HtmlCollectionToArray(this.#BadgeBar.getElementsByTagName(BadgeControl.TagName))) {
 
             if (!badgeIndex.get(badgeControl.BadgeId)) {
-                this.#Body.removeChild(badgeControl);
+                this.#BadgeBar.removeChild(badgeControl);
+            }
+        }
+
+        // Update/create checklist item entries
+        const checklistItemElementIndex = new Map(HTML.HtmlCollectionToArray(this.#ChecklistBox.getElementsByTagName(ChecklistItemControl.TagName)).map(cc => [cc.id, cc]));
+
+        for (/** @type {ChecklistItem} */ const checklistItem of notice.ChecklistItems) {
+
+            /** @type {ChecklistItemControl} */
+            const checkElement = checklistItemElementIndex.get(ChecklistItemControl.GenerateElementId(checklistItem.Name));
+
+            if (checkElement !== undefined) {
+                checkElement.Update(checklistItem);
+            } else {
+                this.#ChecklistBox.append(new ChecklistItemControl(checklistItem));
             }
         }
 
@@ -273,7 +293,7 @@ class NoticeControl extends HTMLElement {
         this.#StackButton.innerText = notice.StackId === notice.Id ? "Un-stack" : "Stack";
 
         // Hide/Show Open button
-        HTML.SetStyle(this.#OpenButton, {visibility: notice.LinkUrl.Value.length > 0 ? "" : "none"});
+        HTML.SetStyle(this.#OpenButton, {display: notice.LinkUrl.Value.length > 0 ? "" : "none"});
 
         // Hide/Show Fields (Body)
         HTML.SetStyle(this.#Body, {display: notice.Fields.length > 0 ? "" : "none"});
@@ -357,4 +377,4 @@ class NoticeControl extends HTMLElement {
     }
 }
 
-window.customElements.define("notice-control", NoticeControl);
+window.customElements.define(NoticeControl.TagName, NoticeControl);

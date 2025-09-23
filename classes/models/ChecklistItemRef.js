@@ -29,7 +29,7 @@ class ChecklistItemRef {
     static ConvertFromObj(obj) {
 
         if (!ChecklistItemRef.CanConvert(obj)) {
-            throw "Invalid ChecklistItemRef JSON";
+            throw "Invalid ChecklistItemRef JSON.";
         }
 
         let temp = new ChecklistItemRef();

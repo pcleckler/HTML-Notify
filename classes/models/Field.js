@@ -1,6 +1,5 @@
 "use strict";
 
-
 class Field {
 
     static ObjKeys = {
@@ -13,10 +12,21 @@ class Field {
     Name = "";
     Value = "";
     OriginalValue = "";
-    Type = "";
+    Type = BuiltInFieldTypeIds.Text;
+
+    constructor(name = "", value = "", originalValue = "", type = BuiltInFieldTypeIds.Text) {
+        this.Name = name;
+        this.Value = value;
+        this.OriginalValue = originalValue;
+        this.Type = type;
+    }
 
     get IsModified() {
         return this.Value.toLocaleString() !== this.OriginalValue.toLocaleString();
+    }
+
+    AcceptChanges() {
+        this.OriginalValue = this.Value;
     }
 
     ConvertToObj() {
@@ -33,9 +43,7 @@ class Field {
 
     static CanConvert(obj) {
         return Field.ObjKeys.Name in obj &&
-            Field.ObjKeys.Value in obj &&
-            Field.ObjKeys.OriginalValue in obj &&
-            Field.ObjKeys.Type in obj
+            Field.ObjKeys.Value in obj
     }
 
     static #ConvertToDate(dateText) {
@@ -49,14 +57,14 @@ class Field {
     static ConvertFromObj(obj) {
 
         if (!Field.CanConvert(obj)) {
-            throw "Invalid Field JSON."
+            throw "Invalid Field JSON.";
         }
 
         let field = new Field();
 
         field.Name = Objects.PropertyValueWithDefault(obj, Field.ObjKeys.Name, field.Name);
         field.Value = Objects.PropertyValueWithDefault(obj, Field.ObjKeys.Value, field.Value);
-        field.OriginalValue = Objects.PropertyValueWithDefault(obj, Field.ObjKeys.OriginalValue, field.OriginalValue);
+        field.OriginalValue = Objects.PropertyValueWithDefault(obj, Field.ObjKeys.OriginalValue, field.Value);
         field.Type = Objects.PropertyValueWithDefault(obj, Field.ObjKeys.Type, field.Type);
 
         // Convert data type of Date values

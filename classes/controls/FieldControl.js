@@ -1,6 +1,5 @@
 "use strict";
 
-
 class FieldControl extends HTMLElement {
 
     static TagName = "field-control";
@@ -45,9 +44,9 @@ class FieldControl extends HTMLElement {
             fieldOriginalValue = App.FormatDateFull(field.OriginalValue);
         }
 
-        this.#FieldName = field.Name;
-        this.#FieldValue = fieldValue;
-        this.#FieldOriginalValue = fieldOriginalValue;
+        this.#FieldName.innerText = field.Name;
+        this.#FieldValue.innerText = fieldValue;
+        this.#FieldOriginalValue.innerText = fieldOriginalValue;
     }
 
     static GenerateElementId(fieldName) {

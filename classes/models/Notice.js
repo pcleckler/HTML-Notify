@@ -1,6 +1,5 @@
 "use strict";
 
-
 class Notice {
 
     static ObjKeys = {
@@ -14,6 +13,7 @@ class Notice {
         IsRead: "IsRead",
         Badges: "Badges",
         StackId: "StackId",
+        ChecklistItems: "ChecklistItems",
     }
 
     /** @type {Field}   */ Title = null;
@@ -26,6 +26,33 @@ class Notice {
     /** @type {Field[]} */ Fields = [];
     /** @type {boolean} */ IsRead = false;
     /** @type {Badge[]} */ Badges = [];
+
+    /** @type {ChecklistItem[]} */ ChecklistItems = [];
+
+    AcceptChanges() {
+        this.Title.AcceptChanges();
+        this.Generated.AcceptChanges();
+        this.Description.AcceptChanges();
+        this.LinkUrl.AcceptChanges();
+
+        this.Fields.forEach(f => f.AcceptChanges());
+
+        /** @type {Badge[]} */ let newBadgeList = [];
+
+        this.Badges.forEach(b => {
+
+            if (!b.IsRemoved) {
+                b.ImageUrl.AcceptChanges();
+                b.LinkUrl.AcceptChanges();
+                b.Text.AcceptChanges();
+                b.Tooltip.AcceptChanges();
+
+                newBadgeList.push(b);
+            }
+        });
+
+        this.Badges = newBadgeList;
+    }
 
     ConvertToObj() {
 
@@ -43,6 +70,8 @@ class Notice {
 
         obj[Notice.ObjKeys.Badges] = this.Badges.map(b => b.ConvertToObj());
 
+        obj[Notice.ObjKeys.ChecklistItems] = this.ChecklistItems.map(item => item.ConvertToObj());
+
         return obj;
     }
 
@@ -59,13 +88,17 @@ class Notice {
             (!(Notice.ObjKeys.Badges in obj) || (
                 Array.isArray(obj[Notice.ObjKeys.Badges]) &&
                 obj[Notice.ObjKeys.Badges].reduce((acc, b) => acc && Badge.CanConvert(b), true)
+            )) &&
+            (!(Notice.ObjKeys.ChecklistItems in obj) || (
+                Array.isArray(obj[Notice.ObjKeys.ChecklistItems]) &&
+                obj[Notice.ObjKeys.ChecklistItems].reduce((acc, item) => acc && ChecklistItem.CanConvert(item), true)
             ))
     }
 
     static ConvertFromObj(obj) {
 
         if (!Notice.CanConvert(obj)) {
-            throw "Invalid Notice JSON."
+            throw "Invalid Notice JSON.";
         }
 
         let notice = new Notice();
@@ -92,6 +125,9 @@ class Notice {
 
         notice.Badges = Objects.PropertyValueWithDefault(obj, Notice.ObjKeys.Badges, [])
             .map(b => Badge.ConvertFromObj(b));
+
+        notice.ChecklistItems = Objects.PropertyValueWithDefault(obj, Notice.ObjKeys.ChecklistItems, [])
+            .map(item => ChecklistItem.ConvertFromObj(item));
 
         notice.IsRead = Objects.PropertyValueWithDefault(obj, Notice.ObjKeys.IsRead, notice.IsRead);
 

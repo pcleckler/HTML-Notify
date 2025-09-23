@@ -1,6 +1,5 @@
 "use strict";
 
-
 class BadgeImage extends HTMLElement {
 
     static TagName = "badge-image";
@@ -8,26 +7,39 @@ class BadgeImage extends HTMLElement {
     /** @type {SVGImageElement} */ #Image = null;
     /** @type {SVGTextElement}  */ #Text = null;
 
-    constructor(className) {
+    /**
+     * @param {string} className The class-name to associate with the internal SVG element.
+     * @param {int} maxWidth The maximum width of the image to be produced.
+     * @param {string} badgeTextColor The color of any text on the badge.
+     * @param {string} fontFamily The font-family of the text on the badge.
+     */
+    constructor(className = "", maxWidth = 32, badgeTextColor = "white", fontFamily = "") {
         super();
 
         let textShadowId = Objects.GetUniqueId("badge-image-text-shadow");
 
         let element = null;
 
+        const classAttribute = className.length > 0 ? `class="${className}"` : "";
+
+        const fillAttribute = `fill=${badgeTextColor}`;
+
+        const fontAttribute = `font-family=${fontFamily}`;
+
         this.append(
             element = HTML.FromHtml(`
                 <svg
-                    class="${className}"
-                    width="32"
-                    height="32"
-                    viewbox="0 0 32 32">
+                    xmlns="http://www.w3.org/2000/svg"
+                    ${classAttribute}
+                    width="${maxWidth}"
+                    height="${maxWidth}"
+                    viewbox="0 0 ${maxWidth} ${maxWidth}">
 
                     <image
                         x="0"
                         y="0"
-                        width="32"
-                        height="32"
+                        width="${maxWidth}"
+                        height="${maxWidth}"
                         />
 
                     <defs>
@@ -52,8 +64,9 @@ class BadgeImage extends HTMLElement {
                         x="75%"
                         y="95%"
                         text-anchor="middle"
-                        fill="white"
+                        ${fillAttribute}
                         filter="url(#${textShadowId})"
+                        ${fontAttribute}
                         ></text>
                 </svg>
             `)[0]
@@ -72,11 +85,11 @@ class BadgeImage extends HTMLElement {
     }
 
     get Image() {
-        return this.#Image.getAttribute('href');
+        return this.#Image.getAttribute("href");
     }
 
     set Image(imageUrl) {
-        this.#Image.setAttribute('href', imageUrl);
+        this.#Image.setAttribute("href", imageUrl);
     }
 }
 

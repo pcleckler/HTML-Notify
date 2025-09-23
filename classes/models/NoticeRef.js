@@ -2,7 +2,7 @@
 
 class NoticeRef {
 
-    static ObjKes = {
+    static ObjKeys = {
         NoticeId: "NoticeId",
     }
 
@@ -12,13 +12,13 @@ class NoticeRef {
 
         let obj = {};
 
-        obj[NoticeRef.ObjKes.NoticeId] = this.NoticeId;
+        obj[NoticeRef.ObjKeys.NoticeId] = this.NoticeId;
 
         return obj;
     }
 
     static CanConvert(obj) {
-        return NoticeRef.ObjKes.NoticeId in obj
+        return NoticeRef.ObjKeys.NoticeId in obj
     }
 
     static ConvertFromObj(obj) {
@@ -29,7 +29,7 @@ class NoticeRef {
 
         let noticeRef = new NoticeRef();
 
-        noticeRef.NoticeId = Objects.PropertyValueWithDefault(obj, NoticeRef.ObjKes.NoticeId, noticeRef.NoticeId);
+        noticeRef.NoticeId = Objects.PropertyValueWithDefault(obj, NoticeRef.ObjKeys.NoticeId, noticeRef.NoticeId);
 
         return noticeRef;
     }

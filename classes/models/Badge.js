@@ -1,7 +1,5 @@
 "use strict";
 
-import {Objects} from '../utilities/Objects.mjs';
-
 class Badge {
 
     static ObjKeys = {
@@ -12,7 +10,7 @@ class Badge {
         Text: "Text",
         Tooltip: "Tooltip",
         IsRounded: "IsRounded",
-    };
+    }
 
     /** @type {string}  */ Id = "";
     /** @type {Field}   */ ImageUrl = null;
@@ -21,6 +19,13 @@ class Badge {
     /** @type {Field}   */ Text = null;
     /** @type {Field}   */ Tooltip = null;
     /** @type {boolean} */ IsRounded = false;
+
+    constructor() {
+        this.ImageUrl = new Field(Badge.ObjKeys.ImageUrl);
+        this.LinkUrl = new Field(Badge.ObjKeys.LinkUrl);
+        this.Text = new Field(Badge.ObjKeys.Text);
+        this.Tooltip = new Field(Badge.ObjKeys.Tooltip);
+    }
 
     get IsModified() {
         return this.ImageUrl.IsModified || this.LinkUrl.IsModified || this.Text.IsModified || this.Tooltip.IsModified;
@@ -59,7 +64,9 @@ class Badge {
 
         temp.Id = Objects.PropertyValueWithDefault(obj, Badge.ObjKeys.Id, temp.Id);
 
-        temp.ImageUrl = Field.ConvertFromObj(obj[Badge.ObjKeys.ImageUrl]);
+        if (Badge.ObjKeys.ImageUrl in obj) {
+            temp.ImageUrl = Field.ConvertFromObj(obj[Badge.ObjKeys.ImageUrl]);
+        }
 
         if (Badge.ObjKeys.LinkUrl in obj) {
             temp.LinkUrl = Field.ConvertFromObj(obj[Badge.ObjKeys.LinkUrl]);
@@ -78,7 +85,7 @@ class Badge {
         }
 
         if (Badge.ObjKeys.IsRounded in obj) {
-            temp.IsRemoved = obj[Badge.ObjKeys.IsRounded];
+            temp.IsRounded = obj[Badge.ObjKeys.IsRounded];
         }
 
         return temp;

@@ -22,13 +22,13 @@ class ChecklistItem {
 
     static CanConvert(obj) {
         return ChecklistItem.ObjKeys.Checked in obj &&
-            ChecklistItem.ObjKeys.Name in obj
+            ChecklistItem.ObjKeys.Name in obj;
     }
 
     static ConvertFromObj(obj) {
 
         if (!ChecklistItem.CanConvert(obj)) {
-            throw "Invalid ChecklistItem JSON."
+            throw "Invalid ChecklistItem JSON.";
         }
 
         let temp = new ChecklistItem();

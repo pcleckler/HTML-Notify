@@ -1,9 +1,13 @@
 "use strict";
 
-
 class BadgeControl extends HTMLElement {
 
     static TagName = "badge-control";
+
+    /** @type {string}     */ BadgeId = "";
+    /** @type {string}     */ BadgeLinkUrl = "";
+    /** @type {BadgeImage} */ CurrentBadge= null;
+    /** @type {BadgeImage} */ OriginalBadge= null;
 
     /** @param {Badge} badge */
     constructor(badge) {
@@ -24,11 +28,6 @@ class BadgeControl extends HTMLElement {
 
         this.Update(badge);
     }
-
-    /** @type {string}     */ BadgeId = "";
-    /** @type {string}     */ BadgeLinkUrl = "";
-    /** @type {BadgeImage} */ CurrentBadge= null;
-    /** @type {BadgeImage} */ OriginalBadge= null;
 
     static GenerateElementId(badgeId) {
         return `Badge-${badgeId}`;
@@ -52,7 +51,7 @@ class BadgeControl extends HTMLElement {
 
             this.CurrentBadge.setAttribute("class", badge.IsRounded ? "rounded ghosted" : "ghosted");
 
-            // TODO: Temporary bug fix for removed badges not being dimmed
+            // TODO: Temporary bug fix for removed badges not being dimmed.
             HTML.SetStyle(this.CurrentBadge, {opacity: "20%"});
 
         } else {
@@ -73,7 +72,7 @@ class BadgeControl extends HTMLElement {
         if (this.BadgeLinkUrl.length > 0) {
             HTML.SetStyle(this, {cursor: "pointer"});
         } else {
-            HTMl.SetStyle(this, {cursor: "default"});
+            HTML.SetStyle(this, {cursor: "default"});
         }
     }
 }

@@ -1,14 +1,33 @@
 ﻿<!DOCTYPE html>
 <html>
 <head>
-    <link rel="shortcut icon" href="favicon.ico" />
+    <link rel="shortcut icon" href="favicon.ico" id="shortcutIcon" />
 
-    <link rel="stylesheet" href="./styles/theme-dark.css" />
+    <link rel="stylesheet" href="./styles/theme-dark.css" id="themeLink" />
     <link rel="stylesheet" href="./styles/main.css" />
 
-    <title>Notifier</title>
+    <title>Notify</title>
 </head>
 <body>
-    <script src="App.mjs" type="module"></script>
+    <script src="classes/controllers/DataService.js"></script>
+    <script src="classes/controls/BadgeControl.js"></script>
+    <script src="classes/controls/BadgeImage.js"></script>
+    <script src="classes/controls/FieldControl.js"></script>
+    <script src="classes/controls/NoticeControl.js"></script>
+    <script src="classes/models/Badge.js"></script>
+    <script src="classes/models/BuiltInCommandIds.js"></script>
+    <script src="classes/models/BuiltInFieldTypeIds.js"></script>
+    <script src="classes/models/ChecklistItem.js"></script>
+    <script src="classes/models/ChecklistItemRef.js"></script>
+    <script src="classes/models/Command.js"></script>
+    <script src="classes/models/Field.js"></script>
+    <script src="classes/models/Notice.js"></script>
+    <script src="classes/models/NoticeCollection.js"></script>
+    <script src="classes/models/NoticeRef.js"></script>
+    <script src="classes/models/Resources.js"></script>
+    <script src="classes/utilities/third-party/pcleckler/Dates.js"></script>
+    <script src="classes/utilities/third-party/pcleckler/HTML.js"></script>
+    <script src="classes/utilities/third-party/pcleckler/Objects.js"></script>
+    <script src="App.js"></script>
 </body>
 </html>

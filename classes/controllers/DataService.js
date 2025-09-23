@@ -13,29 +13,29 @@ class DataService {
 
         fetch(url)
 
-        .then(response => {
-            if (response.ok) {
-                if (responseTypeCallback) {
-                    return responseTypeCallback(response);
+            .then(response => {
+                if (response.ok) {
+                    if (responseTypeCallback) {
+                        return responseTypeCallback(response);
+                    }
+                } else {
+                    if (failureCallback) {
+                        failureCallback(response);
+                    }
                 }
-            } else {
+            })
+
+            .then(data => {
+                if (successCallback) {
+                    successCallback(data);
+                }
+            })
+
+            .catch(response => {
                 if (failureCallback) {
                     failureCallback(response);
                 }
-            }
-        })
-
-        .then(data => {
-            if (successCallback) {
-                successCallback(data);
-            }
-        })
-
-        .catch(response => {
-            if (failureCallback) {
-                failureCallback(response);
-            }
-        });
+            });
     }
 
     static async #DoBasicPost(url, body, successCallback, failureCallback) {
@@ -48,23 +48,23 @@ class DataService {
             body: JSON.stringify(body)
         })
 
-        .then(response => {
-            if (response.ok) {
-                if (successCallback) {
-                    successCallback(response);
+            .then(response => {
+                if (response.ok) {
+                    if (successCallback) {
+                        successCallback(response);
+                    }
+                } else {
+                    if (failureCallback) {
+                        failureCallback(response);
+                    }
                 }
-            } else {
+            })
+
+            .catch(response => {
                 if (failureCallback) {
                     failureCallback(response);
                 }
-            }
-        })
-
-        .catch(response => {
-            if (failureCallback) {
-                failureCallback(response);
-            }
-        });
+            });
     }
 
     /** @type {NoticeCollection} */
@@ -98,7 +98,7 @@ class DataService {
         }
     }
 
-    static DisplayNotice(notice, successCallback, failureCallback) {
+    static async DisplayNotice(notice, successCallback, failureCallback) {
 
         try {
 
@@ -230,6 +230,104 @@ class DataService {
 
         const existingChecklistItem = notice.ChecklistItems.find(item => item.Name === checklistItemRef.ChecklistItem.Name);
 
-        // TODO: Continue porting here
+        let dataUpdated = false;
+
+        if (existingChecklistItem === undefined) {
+            notice.ChecklistItems.push(checklistItemRef.ChecklistItem);
+
+            dataUpdated = true;
+        } else if (existingChecklistItem.Checked !== checklistItemRef.ChecklistItem.checked) {
+
+            dataUpdated = true;
+
+            existingChecklistItem.Checed = checklistItemRef.ChecklistItem.Checked;
+        }
+
+        if (dataUpdated) {
+
+            notice.IsRead = false;
+
+            DataService.#Save();
+        }
+    }
+
+    /**
+     * @returns {object}
+     */
+    static #GetNoticeList() {
+        return DataService.#NoticeList.ConvertToObj();
+    }
+
+    static #DismissNotice(/** @type {NoticeRef} */ noticeRef) {
+
+        if (noticeRef !== null && DataService.#NoticeList.HasNotice(noticeRef.NoticeId)) {
+
+            let notice = DataService.#NoticeList.GetNotice(noticeRef.NoticeId);
+
+            DataService.#NoticeList.RemoveNotice(noticeRef.NoticeId);
+
+            DataService.#Unstack(notice);
+
+            DataService.#DismissedNotices[notice.Id] = true;
+        }
+    }
+
+    static #UnStackNotice(/** @type {NoticeRef} */ noticeRef) {
+
+        if (noticeRef !== null && DataService.#NoticeList.HasNotice(noticeRef.NoticeId)) {
+
+            let notice = DataService.#GetNotice(noticeRef.NoticeId);
+
+            DataService.#Unstack(notice);
+        }
+    }
+
+    static #StackNotice(/** @type {NoticeRef} */ noticeRef) {
+
+        if (noticeRef !== null && DataService.#NoticeList.HasNotice(noticeRef.NoticeId)) {
+
+            let notice = DataService.#NoticeList.GetNotice(noticeRef.NoticeId);
+
+            DataService.#Stack(notice);
+        }
+    }
+
+    static #KeepNotice(/** @type {NoticeRef} */ noticeRef) {
+
+        if (noticeRef !== null && DataService.#NoticeList.HasNotice(noticeRef.NoticeId)) {
+
+            let notice = DataService.#NoticeList.GetNotice(noticeRef.NoticeId);
+
+            notice.AcceptChanges();
+
+            notice.IsRead = !notice.IsRead;
+        }
+    }
+
+    /**
+     * @param {NoticeCollection} noticeList List of notices with updates
+     * @return {NoticeCollection} List of notices that were updated
+     */
+    static #UpdateNoticeList(noticeList) {
+
+        let updates = new NoticeCollection();
+
+        let unstackList = [];
+
+        for (let noticeId in noticeList.Collection) {
+
+            /** @type {Notice} */ let updatedNotice= noticeList.GetNotice(noticeId);
+
+            if (!DataService.#NoticeList.HasNotice(updatedNotice.Id)) {
+                DataService.#NoticeList.AddNotice(updatedNotice.Id, updatedNotice);
+                continue;
+            }
+
+            let dataUpdated = false;
+
+            /** @type {Notice} */ let existingNotice = DataService.#NoticeList.GetNotice(updatedNotice.Id);
+
+
+        }
     }
 }
