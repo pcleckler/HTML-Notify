@@ -334,6 +334,8 @@ class NoticeControl extends HTMLElement {
 
         if (notice.StackId === notice.Id) {
             classList.push("card-stack");
+        } else if (notice.StackId.length > 0) {
+            classList.push("card-hidden");
         }
 
         if (classList.length > 0) {

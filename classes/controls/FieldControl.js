@@ -39,7 +39,7 @@ class FieldControl extends HTMLElement {
         let fieldValue = field.Value;
         let fieldOriginalValue = field.OriginalValue;
 
-        if (field.Type === BuiltInFieldTypeIds.Date) {
+        if (field.Type.toLowerCase() === BuiltInFieldTypeIds.Date) {
             fieldValue = App.FormatDateFull(field.Value);
             fieldOriginalValue = App.FormatDateFull(field.OriginalValue);
         }

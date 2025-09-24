@@ -72,7 +72,7 @@ class App {
 
                 const command = Command.ConvertFromObj(message);
 
-                if (command.Id.toUpperCase() === "DISMISSNOTICE") {
+                if (command.Id.toLowerCase() === BuiltInCommandIds.Dismiss) {
 
                     if (NoticeRef.CanConvert(message)) {
 

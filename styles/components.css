@@ -28,6 +28,10 @@ content-box {
         transform: translate(-2px, -2px);
     }
 
+    & notice-control.card-hidden {
+        display: none;
+    }
+
     & notice-control.read {
         background-color: var(--NoticeControlDimmedBackgroundColor);
 
@@ -292,6 +296,7 @@ filesystem-message-pump {
     gap: 16px;
     position: absolute;
     box-sizing: border-box;
+    top: 0;
     left: 0;
     right: 0;
     bottom: 0;

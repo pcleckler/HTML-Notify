@@ -69,7 +69,7 @@ class Field {
         field.Type = Objects.PropertyValueWithDefault(obj, Field.ObjKeys.Type, field.Type);
 
         // Convert data type of Date values
-        if (field.Type === BuiltInFieldTypeIds.Date) {
+        if (field.Type.toLowerCase() === BuiltInFieldTypeIds.Date) {
             field.Value = Field.#ConvertToDate(field.Value);
             field.OriginalValue = Field.#ConvertToDate(field.OriginalValue);
         }
