@@ -69,6 +69,11 @@ class DataService {
 
     /** @type {NoticeCollection} */
     static get NoticeList() {
+
+        if (DataService.#NoticeList === null) {
+            return (new NoticeCollection());
+        }
+
         return DataService.#NoticeList;
     }
 
@@ -263,7 +268,8 @@ class DataService {
      * @returns {object}
      */
     static #GetNoticeList() {
-        return DataService.#NoticeList.ConvertToObj();
+
+        return DataService.NoticeList.ConvertToObj();
     }
 
     static #DismissNotice(/** @type {NoticeRef} */ noticeRef) {

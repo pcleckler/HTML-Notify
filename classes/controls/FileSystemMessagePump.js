@@ -23,6 +23,10 @@ class FileSystemMessagePump extends HTMLElement {
 
     #RemoveList = {};
 
+    get DirectorySelected() {
+        return this.#DirHandle !== null;
+    }
+
     constructor(
         storagePrefix,
         fileFilterCallback,
@@ -99,11 +103,15 @@ class FileSystemMessagePump extends HTMLElement {
 
     async WriteFile(filename, data) {
 
+        if (this.#DirHandle === null) {
+            throw "Output directory not available.";
+        }
+
         const newFileHandle = await this.#DirHandle.getFileHandle(filename, { create: true });
 
         const writable = await newFileHandle.createWritable();
 
-        await writable.write(data);
+        await writable.write(JSON.stringify(data));
         await writable.close();
     }
 

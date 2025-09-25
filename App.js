@@ -3,6 +3,7 @@
 class App {
 
     #UpdateIntervalMs = 3000;
+    #NoticeListOutputIntervalMs = 15000;
 
     /** @type { HTMLElement } */
     #ContentBox = null;
@@ -12,6 +13,8 @@ class App {
 
     /** @type { FileSystemMessagePump } */
     #FileSystemMessagePump = null;
+
+    #NoticeListFilename = "NoticeList.json";
 
     /** @type {RegExp} */
     #FileSystemFileFilterRegEx = /^(?!NoticeList\.json$).*\.json$/i;
@@ -36,6 +39,14 @@ class App {
         setInterval(() => {
             this.#GetNoticeList();
         }, this.#UpdateIntervalMs);
+
+        setInterval(async () => {
+
+            if (this.#FileSystemMessagePump.DirectorySelected) {
+
+                await this.#FileSystemMessagePump.WriteFile(`${this.#NoticeListFilename}`, DataService.NoticeList.ConvertToObj());
+            }
+        }, this.#NoticeListOutputIntervalMs);
 
         this.#GetNoticeList();
 
@@ -133,8 +144,6 @@ class App {
         DataService.GetNoticeList(
             async data => {
                 this.#DisplayNoticeList();
-
-                await this.#FileSystemMessagePump.WriteFile(`${this.#NoticeListFielname}`, DataService.NoticeList.ConvertToObj());
             },
             response => {
                 console.error("Failed to get notice list.");
@@ -293,7 +302,9 @@ class App {
                 this.#IconBadge.Text = "";
             }
 
-            this.#ShortcutIcon.href = `data:image/svg+xml;base64,${btoa(this.#IconBadge.innerHTML)}`;
+            if (this.#ShortcutIcon !== null) {
+                this.#ShortcutIcon.href = `data:image/svg+xml;base64,${btoa(this.#IconBadge.innerHTML)}`;
+            }
 
         } else {
 
