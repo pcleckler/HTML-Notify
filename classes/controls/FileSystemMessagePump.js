@@ -63,6 +63,15 @@ class FileSystemMessagePump extends HTMLElement {
             })
         );
 
+        this.Show();
+    }
+
+    Hide() {
+        HTML.SetStyle(this, {display: "none"});
+    }
+
+    Show() {
+
         setTimeout(async () => {
 
             this.#PriorDirHandle = await this.#loadHandle(this.#StoragePrefix);
@@ -77,6 +86,8 @@ class FileSystemMessagePump extends HTMLElement {
             }
 
         }, 1);
+
+        HTML.SetStyle(this, {display: "flex"});
     }
 
     RemoveFile(fileName) {
@@ -150,7 +161,7 @@ class FileSystemMessagePump extends HTMLElement {
 
             }, this.#MonitorIntervalPeriod);
 
-            HTML.SetStyle(this, {display: "none"});
+            this.Hide();
 
         } catch (e) {
             console.error("Folder access cancelled or failed.", e);

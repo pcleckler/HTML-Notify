@@ -10,13 +10,13 @@ class App {
     /** @type { HTMLElement } */
     #HorizontalMenu = null;
 
-    /** @type { HTMLElement } */
+    /** @type { FileSystemMessagePump } */
     #FileSystemMessagePump = null;
 
-    /** @type { HTMLElement } */
+    /** @type { HTMLLinkElement } */
     #ShortcutIcon = null;
 
-    /** @type { HTMLElement } */
+    /** @type { BadgeImage } */
     #IconBadge = null;
 
     constructor() {
@@ -95,7 +95,7 @@ class App {
             },
             events: {
                 click: (event) => {
-                    HTML.SetStyle(this.#FileSystemMessagePump, {display: "flex"});
+                    this.#FileSystemMessagePump.Show();
                 }
             }
         });
@@ -269,6 +269,10 @@ class App {
     #SetBadge(/** @type {int} */ unreadCount) {
 
         const windowUrl = new URL(window.location.href);
+
+        if (unreadCount > 99) {
+            unreadCount = 99;
+        }
 
         if (windowUrl.origin === "file://") {
 
