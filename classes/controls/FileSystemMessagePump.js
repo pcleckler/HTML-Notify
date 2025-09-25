@@ -13,6 +13,7 @@ class FileSystemMessagePump extends HTMLElement {
     #MonitorTimerHandle = null;
 
     #MessageAvailableCallback = null;
+    #FileFilterCallback = null;
 
     /** @type {HTMLElement} */
     #FirstSelectionElement = null;
@@ -24,14 +25,16 @@ class FileSystemMessagePump extends HTMLElement {
 
     constructor(
         storagePrefix,
+        fileFilterCallback,
         messageAvailableCallback,
-        monitorIntervalPeriod = 15000 /* ms */
+        monitorIntervalPeriod = 15000 /* ms */,
     ) {
         super();
 
         this.#StoragePrefix = storagePrefix;
 
         this.#MonitorIntervalPeriod = monitorIntervalPeriod;
+        this.#FileFilterCallback = fileFilterCallback;
         this.#MessageAvailableCallback = messageAvailableCallback;
 
         this.append(
@@ -92,6 +95,16 @@ class FileSystemMessagePump extends HTMLElement {
 
     RemoveFile(fileName) {
         this.#RemoveList[fileName] = true;
+    }
+
+    async WriteFile(filename, data) {
+
+        const newFileHandle = await this.#DirHandle.getFileHandle(filename, { create: true });
+
+        const writable = await newFileHandle.createWritable();
+
+        await writable.write(data);
+        await writable.close();
     }
 
     #CreateFirstSelectionElement() {
@@ -177,6 +190,12 @@ class FileSystemMessagePump extends HTMLElement {
             for await (const entry of this.#DirHandle.values()) {
 
                 if (entry.kind !== 'file') continue;
+
+                if (this.#FileFilterCallback !== null) {
+                    if (!this.#FileFilterCallback(entry.name)) {
+                        continue;
+                    }
+                }
 
                 fileList.push({
                     entry: entry,

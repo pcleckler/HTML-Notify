@@ -13,6 +13,9 @@ class App {
     /** @type { FileSystemMessagePump } */
     #FileSystemMessagePump = null;
 
+    /** @type {RegExp} */
+    #FileSystemFileFilterRegEx = /^(?!NoticeList\.json$).*\.json$/i;
+
     /** @type { HTMLLinkElement } */
     #ShortcutIcon = null;
 
@@ -43,48 +46,51 @@ class App {
         HTML.SetStyle(this.#IconBadge, {display: "none"});
     }
 
-    #CreateFileSystemMessagePump() {
+    #FileSystemMessageReceived(filename, message) {
+        if (ChecklistItemRef.CanConvert(message)) {
 
-        const fsmp = new FileSystemMessagePump("CleckTech.HTML.Notify-FileSystemMessagePump", (filename, message) => {
+            // Defer processing until the end of the current event
+            setTimeout(() => {
 
-            if (ChecklistItemRef.CanConvert(message)) {
+                const checklistItemRef = ChecklistItemRef.ConvertFromObj(message);
 
-                // Defer processing until the end of the current event
-                setTimeout(() => {
+                DataService.UpdateChecklistItem(checklistItemRef);
 
-                    const checklistItemRef = ChecklistItemRef.ConvertFromObj(message);
+            }, 1);
 
-                    DataService.UpdateChecklistItem(checklistItemRef);
+        } else if (Notice.CanConvert(message)) {
 
-                }, 1);
+            const notice = Notice.ConvertFromObj(message);
 
-            } else if (Notice.CanConvert(message)) {
+            if (DataService.IsDismissed(notice.Id)) {
+                this.#FileSystemMessagePump.RemoveFile(filename);
+                DataService.ClearDismissed(notice.Id);
+            } else {
+                DataService.DisplayNotice(notice);
+            }
+        } else if (Command.CanConvert(message)) {
 
-                const notice = Notice.ConvertFromObj(message);
+            const command = Command.ConvertFromObj(message);
 
-                if (DataService.IsDismissed(notice.Id)) {
-                    fsmp.RemoveFile(filename);
-                    DataService.ClearDismissed(notice.Id);
-                } else {
-                    DataService.DisplayNotice(notice);
-                }
-            } else if (Command.CanConvert(message)) {
+            if (command.Id.toLowerCase() === BuiltInCommandIds.Dismiss) {
 
-                const command = Command.ConvertFromObj(message);
+                if (NoticeRef.CanConvert(message)) {
 
-                if (command.Id.toLowerCase() === BuiltInCommandIds.Dismiss) {
+                    const noticeRef = NoticeRef.ConvertFromObj(command.Args);
 
-                    if (NoticeRef.CanConvert(message)) {
-
-                        const noticeRef = NoticeRef.ConvertFromObj(command.Args);
-
-                        DataService.DismissNotice(noticeRef.NoticeId);
-                    }
+                    DataService.DismissNotice(noticeRef.NoticeId);
                 }
             }
-        });
+        }
+    }
 
-        return fsmp;
+    #CreateFileSystemMessagePump() {
+
+        return new FileSystemMessagePump(
+            "CleckTech.HTML.Notify-FileSystemMessagePump",
+            (filename) => this.#FileSystemFileFilterRegEx.test(filename),
+            (filename, message) => this.#FileSystemMessageReceived(filename, message)
+        );
     }
 
     #CreateDirectorySelection() {
@@ -125,8 +131,10 @@ class App {
 
     #GetNoticeList() {
         DataService.GetNoticeList(
-            data => {
+            async data => {
                 this.#DisplayNoticeList();
+
+                await this.#FileSystemMessagePump.WriteFile(`${this.#NoticeListFielname}`, DataService.NoticeList.ConvertToObj());
             },
             response => {
                 console.error("Failed to get notice list.");

@@ -72,21 +72,25 @@ class DataService {
         return DataService.#NoticeList;
     }
 
-    static async GetNoticeList(successCallback, failureCallback) {
+    static GetNoticeList(successCallback, failureCallback) {
 
         try {
 
             if (DataService.#NoticeList === null) {
 
-                const obj = await DataService.#LoadNoticeList(DataService.#StorageKey);
+                setTimeout(async () => {
 
-                if (obj !== undefined && obj !== null && NoticeCollection.CanConvert(obj)) {
-                    DataService.#NoticeList = NoticeCollection.ConvertFromObj(obj);
-                } else {
-                    DataService.#NoticeList = new NoticeCollection();
+                    const obj = await DataService.#LoadNoticeList(DataService.#StorageKey);
 
-                    DataService.Save();
-                }
+                    if (obj !== undefined && obj !== null && NoticeCollection.CanConvert(obj)) {
+                        DataService.#NoticeList = NoticeCollection.ConvertFromObj(obj);
+                    } else {
+                        DataService.#NoticeList = new NoticeCollection();
+
+                        DataService.Save();
+                    }
+
+                }, 1);
             }
 
             if (successCallback) {
@@ -100,7 +104,7 @@ class DataService {
         }
     }
 
-    static async DisplayNotice(notice, successCallback, failureCallback) {
+    static DisplayNotice(notice, successCallback, failureCallback) {
 
         try {
 
@@ -117,7 +121,7 @@ class DataService {
         }
     }
 
-    static async UpdateChecklistItem(checklistItemRef, successCallback, failureCallback) {
+    static UpdateChecklistItem(checklistItemRef, successCallback, failureCallback) {
 
         try {
 
@@ -134,7 +138,7 @@ class DataService {
         }
     }
 
-    static async DismissNotice(noticeId, successCallback, failureCallback) {
+    static DismissNotice(noticeId, successCallback, failureCallback) {
 
         try {
 
@@ -151,7 +155,7 @@ class DataService {
         }
     }
 
-    static async UnStackNotice(noticeId, successCallback, failureCallback) {
+    static UnStackNotice(noticeId, successCallback, failureCallback) {
 
         try {
 
@@ -168,7 +172,7 @@ class DataService {
         }
     }
 
-    static async StackNotice(noticeId, successCallback, failureCallback) {
+    static StackNotice(noticeId, successCallback, failureCallback) {
 
         try {
 
@@ -185,7 +189,7 @@ class DataService {
         }
     }
 
-    static async KeepNotice(noticeId, successCallback, failureCallback) {
+    static KeepNotice(noticeId, successCallback, failureCallback) {
 
         try {
 
