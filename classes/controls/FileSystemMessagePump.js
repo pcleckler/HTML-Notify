@@ -4,9 +4,9 @@ class FileSystemMessagePump extends HTMLElement {
 
     static TagName = "filesystem-message-pump";
 
-    #StoragePrefix = `FileSystemMessagePump-${Objects.GetUniqueId()}`;
+    #StoragePrefix = `FileSystemMessagePump-${Objects.GetUniqueId()}`; // default, overridden in constructor
 
-    #MonitorIntervalPeriod = 0; // ms, loaded in constructor
+    #MonitorIntervalPeriod = 5000; // ms default, overridden in constructor
 
     #DirHandle = null;
     #PriorDirHandle = null;
@@ -31,7 +31,7 @@ class FileSystemMessagePump extends HTMLElement {
         storagePrefix,
         fileFilterCallback,
         messageAvailableCallback,
-        monitorIntervalPeriod = 15000 /* ms */,
+        monitorIntervalPeriod = 5000 /* ms */,
     ) {
         super();
 

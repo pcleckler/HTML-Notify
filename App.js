@@ -14,6 +14,9 @@ class App {
     /** @type { FileSystemMessagePump } */
     #FileSystemMessagePump = null;
 
+    /** @type { ChecklistItemRef } */
+    #UnprocessedChecklistItemRefs = {};
+
     #NoticeListFilename = "NoticeList.json";
 
     /** @type {RegExp} */
@@ -36,9 +39,9 @@ class App {
             this.#IconBadge = new BadgeImage("", 16, "white", "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif")
         );
 
-        setInterval(() => {
-            this.#GetNoticeList();
-        }, this.#UpdateIntervalMs);
+        setInterval(() => this.#GetNoticeList(), this.#UpdateIntervalMs);
+
+        setInterval(() => this.#ProcessQueuedMessages(), this.#UpdateIntervalMs);
 
         setInterval(async () => {
 
@@ -58,16 +61,15 @@ class App {
     }
 
     #FileSystemMessageReceived(filename, message) {
+
         if (ChecklistItemRef.CanConvert(message)) {
 
-            // Defer processing until the end of the current event
-            setTimeout(() => {
+            /** @type {ChecklistItemRef} */
+            const checklistItemRef = ChecklistItemRef.ConvertFromObj(message);
 
-                const checklistItemRef = ChecklistItemRef.ConvertFromObj(message);
+            const key = `${checklistItemRef.NoticeId}/${checklistItemRef.ChecklistItem.Name}`;
 
-                DataService.UpdateChecklistItem(checklistItemRef);
-
-            }, 1);
+            this.#UnprocessedChecklistItemRefs[key] = checklistItemRef;
 
         } else if (Notice.CanConvert(message)) {
 
@@ -79,13 +81,14 @@ class App {
             } else {
                 DataService.DisplayNotice(notice);
             }
+
         } else if (Command.CanConvert(message)) {
 
             const command = Command.ConvertFromObj(message);
 
             if (command.Id.toLowerCase() === BuiltInCommandIds.Dismiss) {
 
-                if (NoticeRef.CanConvert(message)) {
+                if (NoticeRef.CanConvert(command.Args)) {
 
                     const noticeRef = NoticeRef.ConvertFromObj(command.Args);
 
@@ -93,6 +96,28 @@ class App {
                 }
             }
         }
+    }
+
+    #ProcessQueuedMessages() {
+
+        const removeList = [];
+
+        for (let key in this.#UnprocessedChecklistItemRefs) {
+
+            const checklistItemRef = this.#UnprocessedChecklistItemRefs[key];
+
+            if (DataService.NoticeList.HasNotice(checklistItemRef.NoticeId)) {
+
+                DataService.UpdateChecklistItem(checklistItemRef);
+
+                removeList.push(key);
+            }
+        }
+
+        for (const key of removeList) {
+            delete this.#UnprocessedChecklistItemRefs[key];
+        }
+
     }
 
     #CreateFileSystemMessagePump() {

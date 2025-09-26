@@ -7,7 +7,10 @@ class ChecklistItemRef {
         ChecklistItem: "ChecklistItem",
     };
 
+    /** @type {string} */
     NoticeId = "";
+
+    /** @type {ChecklistItem} */
     ChecklistItem = null;
 
     ConvertToObj() {
