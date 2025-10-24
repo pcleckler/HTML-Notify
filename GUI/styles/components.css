@@ -166,12 +166,16 @@ content-box {
 
                 & field-value {
                     padding: 5px;
+                    word-break: break-word;
+                    word-wrap: break-word;
                 }
 
                 & field-original-value {
                     padding: 5px;
                     display: none;
                     text-decoration: line-through;
+                    word-break: break-word;
+                    word-wrap: break-word;
                 }
             }
         }
